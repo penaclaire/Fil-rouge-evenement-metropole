@@ -2,7 +2,7 @@
 
 Module Données & pipelines SQL (M1IADATA), Ynov Rouen — rendu de groupe.
 
-**Groupe** : *3* — **Pena Claire Beanquinche** : *Jean-Claude MESSAN*
+**Groupe** : *3* — **Pena Claire Beanquinche, Jean-Claude MESSAN** 
 **Dataset publié** : *https://huggingface.co/datasets/ClairePena/metropole-evenements-indice (tag v1.0)*
 
 > **Jeu de données utilisé : jeu de secours SYNTHÉTIQUE du kit** (`secours/synthetique/`, données fictives
