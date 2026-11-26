@@ -1,0 +1,166 @@
+{
+  "run_id": "20261126T183257",
+  "jeu_de_donnees": "synthetique",
+  "volumes": {
+    "evenements_bruts": 3095,
+    "evenements_charges": 2890,
+    "evenements_rejetes": 205,
+    "occurrences": 8487,
+    "lieux": 15,
+    "lieux_rapproches_referentiel": 2890,
+    "lignes_indice": 14892,
+    "heures_comptees": 191652,
+    "compteurs": 12,
+    "stations_lovelo": 12
+  },
+  "fichiers": {
+    "indice": "indice.parquet",
+    "evenements": "evenements.parquet"
+  },
+  "rejets_par_raison": {
+    "dates_incoherentes": 55,
+    "titre_vide": 20,
+    "doublon_metier": 58,
+    "doublon_uid": 72
+  },
+  "quarantaine": "data\\quarantine\\evenements_20261126T183257.jsonl",
+  "controles": {
+    "avant_chargement": {
+      "checks": {
+        "au_moins_un_evenement": true,
+        "taux_rejet_ok": true,
+        "uid_unique": true,
+        "occurrences_coherentes": true,
+        "titres_non_vides": true,
+        "geoloc_suffisante": true
+      },
+      "passed": true,
+      "taux_rejet": 0.0662
+    },
+    "avant_publication": {
+      "checks": {
+        "comptages_presents": true,
+        "aucun_passage_negatif": true,
+        "zone_calculee": true,
+        "indice_jamais_zero": true,
+        "indice_null_sans_capteur": true,
+        "au_moins_un_indice": true
+      },
+      "passed": true
+    }
+  },
+  "resultats": {
+    "statuts_indice": {
+      "aucune_reference_valide": 7359,
+      "ok": 3908,
+      "aucun_capteur": 2846,
+      "fenetre_en_panne_ou_incomplete": 772,
+      "reference_nulle": 4,
+      "observe_nul_suspect": 3
+    },
+    "top10": [
+      {
+        "rang": 1,
+        "event_uid": 903969,
+        "title": "Festival du printemps",
+        "lieu": "Chapelle Corneille",
+        "indice_moyen": 4.65,
+        "nb_mesures": 3
+      },
+      {
+        "rang": 2,
+        "event_uid": 908729,
+        "title": "Festival du printemps",
+        "lieu": "Quais bas rive gauche",
+        "indice_moyen": 3.9,
+        "nb_mesures": 3
+      },
+      {
+        "rang": 3,
+        "event_uid": 908062,
+        "title": "Festival découverte",
+        "lieu": "Le 106 – Salle des Musiques Actuelles",
+        "indice_moyen": 3.8,
+        "nb_mesures": 3
+      },
+      {
+        "rang": 4,
+        "event_uid": 902584,
+        "title": "Festival des quais",
+        "lieu": "Le 106 – Salle des Musiques Actuelles",
+        "indice_moyen": 3.43,
+        "nb_mesures": 3
+      },
+      {
+        "rang": 5,
+        "event_uid": 900303,
+        "title": "Concert de la Seine",
+        "lieu": "Quais bas rive gauche",
+        "indice_moyen": 3.25,
+        "nb_mesures": 3
+      },
+      {
+        "rang": 6,
+        "event_uid": 901482,
+        "title": "Concert du printemps",
+        "lieu": "Musée des Beaux-Arts",
+        "indice_moyen": 3.2,
+        "nb_mesures": 3
+      },
+      {
+        "rang": 7,
+        "event_uid": 904291,
+        "title": "Match de la Seine",
+        "lieu": "Quais bas rive gauche",
+        "indice_moyen": 3.05,
+        "nb_mesures": 3
+      },
+      {
+        "rang": 8,
+        "event_uid": 903646,
+        "title": "Conférence de la Seine",
+        "lieu": "Le 106 – Salle des Musiques Actuelles",
+        "indice_moyen": 3.01,
+        "nb_mesures": 3
+      },
+      {
+        "rang": 9,
+        "event_uid": 909971,
+        "title": "Conférence découverte",
+        "lieu": "Théâtre des Arts",
+        "indice_moyen": 3.01,
+        "nb_mesures": 3
+      },
+      {
+        "rang": 10,
+        "event_uid": 902462,
+        "title": "Festival en famille",
+        "lieu": "Chapelle Corneille",
+        "indice_moyen": 2.91,
+        "nb_mesures": 3
+      }
+    ],
+    "couverture": {
+      "nb_evenements": 2610,
+      "sans_compteur_800m": 876,
+      "pct_sans_compteur": 33.6,
+      "pct_sans_indice_calculable": 59.1
+    }
+  },
+  "log": "logs\\run_20261126T183257.log",
+  "hub": {
+    "repo": "ClairePena/metropole-evenements-indice",
+    "tag": "v1.0",
+    "revision": "eead1fbc0437d8e80888af746a40d2878bb49262",
+    "url": "https://huggingface.co/datasets/ClairePena/metropole-evenements-indice"
+  },
+  "etapes_s": {
+    "collecte": 3.16,
+    "nettoyage": 1.11,
+    "chargement": 1.15,
+    "indice_sql": 27.0,
+    "exports": 0.43,
+    "publication": 4.42
+  },
+  "duree_s": 37.3
+}

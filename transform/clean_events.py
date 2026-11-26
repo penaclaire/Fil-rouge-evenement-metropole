@@ -27,8 +27,14 @@ PUNCT_RE = re.compile(r"[^a-z0-9 ]")
 STOP_WORDS = {"le", "la", "les", "l", "de", "du", "des", "d", "salle", "espace", "the"}
 # Emprise approximative de la Métropole Rouen Normandie
 BBOX = {"lat": (49.20, 49.60), "lon": (0.70, 1.35)}
-# Codes de statut OpenAgenda -> libellés internes (VÉRIFIER dans la doc développeur OpenAgenda)
-STATUS = {1: "programme", 2: "reporte", 3: "en_ligne", 4: "complet", 5: "annule", 6: "annule"}
+# Codes de statut OpenAgenda -> libellés internes.
+# Doc développeur OpenAgenda (champ « status ») : 1 programmé, 2 reprogrammé (nouvelle date),
+# 3 déplacé en ligne, 4 reporté (sans nouvelle date), 5 complet, 6 annulé.
+# Le squelette du kit classait 4 en « complet » et 5 en « annulé » : corrigé (un événement complet a bien lieu).
+STATUS = {1: "programme", 2: "reprogramme", 3: "en_ligne", 4: "reporte", 5: "complet", 6: "annule"}
+# Sigles courants dans les saisies de lieux, développés avant le rapprochement
+ALIASES = {"smac": "musiques actuelles"}   # Scène de Musiques Actuelles
+DIGIT_ALPHA_RE = re.compile(r"(?<=[a-z])(?=[0-9])|(?<=[0-9])(?=[a-z])")
 
 
 # ---------- utilitaires ----------
@@ -42,14 +48,23 @@ def text_fr(value) -> str | None:
 
 
 def clean_text(value) -> str:
-    # TODO : lire le texte français (text_fr), retirer les balises HTML, décoder les entités, normaliser les espaces
-    raise NotImplementedError
+    """Texte français, sans HTML, entités décodées, espaces normalisés ('' si absent)."""
+    text = text_fr(value)
+    if not text:
+        return ""
+    text = html.unescape(TAG_RE.sub(" ", text))      # une balise devient un espace (<br/>, <p>…)
+    return SPACE_RE.sub(" ", text).strip()           # \s couvre aussi l'espace insécable (&nbsp;)
 
 
 def normalize_name(name: str | None) -> str:
     """'Le 106 – Salle des Musiques Actuelles' -> '106 musiques actuelles'."""
-    # TODO : minuscules, sans accents (unicodedata), sans ponctuation, sans les mots de STOP_WORDS
-    raise NotImplementedError
+    if not name:
+        return ""
+    text = unicodedata.normalize("NFKD", str(name).lower())
+    text = "".join(c for c in text if not unicodedata.combining(c))   # retire les accents
+    text = PUNCT_RE.sub(" ", text)                                     # ponctuation, tirets -> espace
+    text = DIGIT_ALPHA_RE.sub(" ", text)                               # 'le106' -> 'le 106'
+    return " ".join(w for w in text.split() if w not in STOP_WORDS)
 
 
 def parse_ts(value: str | None) -> datetime | None:
@@ -88,20 +103,101 @@ class CleanEvent:
 # ---------- règles ----------
 def validate_and_clean(raw: dict) -> tuple[CleanEvent | None, str | None]:
     """Renvoie (événement propre, None) ou (None, raison du rejet)."""
-    # TODO : appliquer les règles de rejet, construire un CleanEvent (occurrences triées, statut, mots-clés, flags)
-    raise NotImplementedError
+    # --- règles de rejet (ordre = ordre de gravité) ---
+    uid = raw.get("uid")
+    if uid in (None, ""):
+        return None, "uid_manquant"
+    title = clean_text(raw.get("title"))
+    if not title:
+        return None, "titre_vide"
+    timings = raw.get("timings") or []
+    if not timings:
+        return None, "aucune_date"
+    occurrences = set()
+    for t in timings:
+        begin, end = parse_ts((t or {}).get("begin")), parse_ts((t or {}).get("end"))
+        if begin and end and end >= begin:                       # une date incohérente est ignorée
+            occurrences.add((begin.astimezone(timezone.utc), end.astimezone(timezone.utc)))
+    if not occurrences:
+        return None, "dates_incoherentes"
+
+    # --- nettoyage ---
+    flags = []
+    if len(occurrences) < len(timings):
+        flags.append("dates_ignorees")
+    kw = raw.get("keywords")
+    kw = text_fr(kw) if isinstance(kw, dict) else kw
+    if isinstance(kw, str):
+        kw = [kw]
+    keywords = sorted({k.strip().lower() for k in (kw or []) if isinstance(k, str) and k.strip()})
+
+    loc = raw.get("location") or {}
+    lat, lon = loc.get("latitude"), loc.get("longitude")
+    try:
+        lat, lon = (float(lat), float(lon)) if lat is not None and lon is not None else (None, None)
+    except (TypeError, ValueError):
+        lat, lon = None, None
+    if not in_bbox(lat, lon):                                    # pas un rejet : à géocoder (BAN / référentiel)
+        lat, lon = None, None
+        flags.append("geoloc_absente_ou_hors_zone")
+    venue_name = clean_text(loc.get("name")) or None
+    city = clean_text(loc.get("city")) or None
+
+    return CleanEvent(
+        uid=int(uid), title=title, description=clean_text(raw.get("description")), keywords=keywords,
+        status=STATUS.get(raw.get("status"), "inconnu"), updated_at=parse_ts(raw.get("updatedAt")),
+        venue_name=venue_name, venue_norm=normalize_name(venue_name), city=city, lat=lat, lon=lon,
+        occurrences=sorted(occurrences), flags=flags,
+    ), None
 
 
 def deduplicate(events: list[CleanEvent]) -> tuple[list[CleanEvent], list[dict]]:
     """Doublons par uid (garde le plus récent) puis doublons « métier » entre uids différents."""
-    # TODO : 1) même uid -> garder le plus récent (updated_at)  2) même (titre normalisé, lieu normalisé, 1re date) -> doublon
-    raise NotImplementedError
+    oldest = datetime.min.replace(tzinfo=timezone.utc)
+    # tri : le plus récent d'abord (à égalité, le plus petit uid) -> on garde la première version rencontrée
+    ordered = sorted(events, key=lambda e: (-(e.updated_at or oldest).timestamp(), e.uid))
+    kept, rejected, seen_uid, seen_key = [], [], set(), set()
+    for ev in ordered:
+        if ev.uid in seen_uid:
+            rejected.append({"reason": "doublon_uid", "uid": ev.uid})
+            continue
+        seen_uid.add(ev.uid)
+        key = (normalize_name(ev.title), ev.venue_norm, ev.occurrences[0][0])
+        if key in seen_key:
+            rejected.append({"reason": "doublon_metier", "uid": ev.uid})
+            continue
+        seen_key.add(key)
+        kept.append(ev)
+    kept.sort(key=lambda e: e.uid)
+    return kept, rejected
 
 
 def match_venue(venue_norm: str, city: str | None, referentiel: list[dict], seuil: float = 0.85) -> dict | None:
-    """Rapprochement approximatif d'un lieu avec le référentiel (même ville si connue)."""
-    # TODO : difflib.SequenceMatcher sur les noms normalisés, même ville si connue, None sous le seuil
-    raise NotImplementedError
+    """Rapprochement approximatif d'un lieu avec le référentiel (même ville si connue).
+
+    Score = ratio difflib entre noms normalisés. Règle complémentaire : si tous les mots d'un nom
+    figurent dans l'autre ('kindarena' / 'palais sports kindarena'), score fixé à 0.9.
+    """
+    if not venue_norm:
+        return None
+    city_n = normalize_name(city) if city else None
+    venue_norm = " ".join(ALIASES.get(w, w) for w in venue_norm.split())
+    words = set(venue_norm.split())
+    best, best_score = None, 0.0
+    for ref in referentiel:
+        ref_city = normalize_name(ref.get("city")) if ref.get("city") else None
+        if city_n and ref_city and city_n != ref_city:
+            continue
+        ref_norm = normalize_name(ref.get("name"))
+        if not ref_norm:
+            continue
+        score = difflib.SequenceMatcher(None, venue_norm, ref_norm).ratio()
+        ref_words = set(ref_norm.split())
+        if score < 0.9 and (words <= ref_words or ref_words <= words):
+            score = 0.9
+        if score > best_score:
+            best, best_score = ref, score
+    return best if best_score >= seuil else None
 
 
 def run(raw_events: list[dict], referentiel: list[dict]) -> dict:

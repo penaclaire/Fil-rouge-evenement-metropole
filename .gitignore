@@ -1,0 +1,15 @@
+# Secrets : jamais dans le dépôt
+.env
+
+# Données générées par le pipeline (republiées à chaque run)
+data/raw/
+data/processed/
+data/quarantine/
+logs/
+*.state.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

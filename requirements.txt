@@ -1,0 +1,12 @@
+# Dépendances du pipeline fil rouge (Python 3.11 ou plus : asyncio.TaskGroup).
+# Versions FIGÉES : après installation, remplacer ce fichier par la sortie de
+#   pip freeze | findstr /i "aiohttp pandas pyarrow psycopg huggingface pytest dotenv pyyaml"   (Windows)
+#   pip freeze | grep -iE "aiohttp|pandas|pyarrow|psycopg|huggingface|pytest|dotenv|pyyaml"      (Linux/Mac)
+aiohttp>=3.9
+pandas>=2.2
+pyarrow>=15
+psycopg[binary]>=3.2
+huggingface_hub>=0.30
+PyYAML>=6.0
+python-dotenv>=1.0
+pytest>=8
