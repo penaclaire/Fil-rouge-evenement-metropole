@@ -1,4 +1,4 @@
-# Profilage des sources — fiche d'anomalies
+# Profilage des sources - fiche d'anomalies
 
 Jeu utilisé : **synthétique** du kit (`secours/synthetique/`, graine 2026, période 2025-01-01 → 2026-10-31).
 Les données sont fictives : les chiffres ci-dessous décrivent ce jeu, pas la réalité de la Métropole.
