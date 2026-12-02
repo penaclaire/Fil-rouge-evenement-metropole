@@ -1,4 +1,4 @@
-# Q3 — Optimisation de Q2 (EXPLAIN ANALYZE, BUFFERS)
+# Q3 - Optimisation de Q2 (EXPLAIN ANALYZE, BUFFERS)
 
 > **Environnement de mesure** : notre Docker du kit (PostgreSQL 17, `work_mem` = 32 MB), jeu synthétique
 > (191 652 heures, 12 compteurs), plans copiés depuis DBeaver le 26/11/2026.
