@@ -61,7 +61,7 @@ Règles implémentées dans `transform/clean_events.py`, vérifiées par `tests/
 **Résultat du nettoyage** : 3 095 en entrée, **2 890 gardés**, 205 rejetés (6,6 %) ; 100 % des lieux
 rapprochés du référentiel, 0 événement sans coordonnées.
 
-## Source 3 — Référentiel des lieux (`referentiel_lieux.json`) et stations Lovélo (`lovelo_stations.json`)
+## Source 3 - Référentiel des lieux (`referentiel_lieux.json`) et stations Lovélo (`lovelo_stations.json`)
 
 | # | Constat | Règle |
 |---|---|---|
