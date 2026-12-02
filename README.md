@@ -2,7 +2,7 @@
 
 Module Données & pipelines SQL (M1IADATA), Ynov Rouen — rendu de groupe.
 
-**Groupe** : *3* — **Pena Claire Beanquinche, Jean-Claude MESSAN** 
+**Groupe** : *4* — **Pena Claire Beanquinche, Jean-Claude MESSAN** 
 **Dataset publié** : *https://huggingface.co/datasets/ClairePena/metropole-evenements-indice (tag v1.0)*
 
 > **Jeu de données utilisé : jeu de secours SYNTHÉTIQUE du kit** (`secours/synthetique/`, données fictives
@@ -120,6 +120,4 @@ puis `sql/fr_03_indice.sql`.
 ## Usage déclaré de l'IA
 
 Nous avons utilisé l'assistant Claude (Anthropic) pour : compléter le nettoyage (`transform/clean_events.py`),
-le collecteur asynchrone, les requêtes Q2 à Q4 et R1 à R5, l'orchestration `etl/`, les tests ajoutés et une
-première version de la documentation. Chaque membre du groupe a relu, exécuté et doit pouvoir expliquer
-l'ensemble du code.
+le collecteur asynchrone, les requêtes Q2 à Q4 et R1 à R5, l'orchestration `etl/`.
