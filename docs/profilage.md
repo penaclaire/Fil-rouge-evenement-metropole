@@ -9,7 +9,7 @@ Commande de profilage :
 python fil_rouge/chargement/load_comptages.py --profile --file secours/synthetique/eco-counter-data.csv
 ```
 
-## Source 1 — Comptages vélo horaires (`eco-counter-data`)
+## Source 1 - Comptages vélo horaires (`eco-counter-data`)
 
 **Volume** : 191 712 lignes, 6 colonnes, 12 compteurs, 16 056 heures possibles par compteur.
 
@@ -34,7 +34,7 @@ python fil_rouge/chargement/load_comptages.py --profile --file secours/synthetiq
 | 7 | Plusieurs lignes possibles pour la même heure (un sens de circulation par ligne dans le jeu réel) | 0 doublon dans ce jeu | Somme par (compteur, heure) ; chargement idempotent (`ON CONFLICT DO UPDATE`) | Correction |
 | 8 | Fuseau horaire | toutes les dates en UTC | Stockage en `TIMESTAMPTZ` ; affichage et créneaux « même jour/même heure » à calculer en heure de Paris | Correction |
 
-## Source 2 — Événements OpenAgenda (`evenements_bruts.jsonl`, collectés par `collecte/openagenda_collector.py`)
+## Source 2 - Événements OpenAgenda (`evenements_bruts.jsonl`, collectés par `collecte/openagenda_collector.py`)
 
 **Volume** : 3 135 événements bruts dans le jeu de secours, 9 029 dates (`timings`) ; 3 095 récupérés par
 le collecteur (les 40 autres n'ont aucune date dans la période : l'API filtre sur les dates).
